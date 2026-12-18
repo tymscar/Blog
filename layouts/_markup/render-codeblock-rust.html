@@ -1,0 +1,24 @@
+{{- /*
+  Rust code blocks. The highlighter tags function and method names as plain
+  names, so with Monokai calls like .iter() and .fold() render uncoloured.
+  This renders the block with CSS classes, marks any name directly followed
+  by "(" as a function, then swaps each class for its inline Monokai colour.
+*/ -}}
+{{- $function := "#a6e22e" -}}
+{{- $colours := dict
+  "k|kc|kd|kp|kr|kt|no" "#66d9ef"
+  "kn|o|ow|nt" "#f92672"
+  "nb|nf|fn|na|nc|nd|nx" $function
+  "s|s1|s2|sc|ss|sr|sx|sa|dl" "#e6db74"
+  "se|m|mi|mf|mh|mo|mb|l" "#ae81ff"
+  "c|c1|cm|cs|cp|ch" "#75715e"
+-}}
+{{- $html := transform.Highlight .Inner "rust" (dict "noClasses" false) | string -}}
+{{- $html = replaceRE `<span class="n">([^<]+)</span><span class="p">\(` `<span class="fn">$1</span><span class="p">(` $html -}}
+{{- range $classes, $colour := $colours -}}
+  {{- $html = replaceRE (printf `class="(%s)"` $classes) (printf `style="color:%s"` $colour) $html -}}
+{{- end -}}
+{{- $html = replace $html `<span class="line"><span class="cl">` `<span style="display:flex;"><span>` -}}
+{{- $html = replace $html `class="chroma"` `style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"` -}}
+{{- $html = replaceRE ` class="(n|nn|nv|nl|bp|p|err|w)"` "" $html -}}
+{{- $html | safeHTML -}}
